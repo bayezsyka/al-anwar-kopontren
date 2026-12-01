@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Models\LogAktivitas;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -17,17 +18,50 @@ class AuthenticationTest extends TestCase
         $response->assertStatus(200);
     }
 
-    public function test_users_can_authenticate_using_the_login_screen(): void
+    public function test_admin_dapat_login_dan_diarahkan_ke_dashboard(): void
     {
-        $user = User::factory()->create();
+        $admin = User::factory()->admin()->create();
 
         $response = $this->post('/login', [
-            'email' => $user->email,
+            'email' => $admin->email,
             'password' => 'password',
         ]);
 
         $this->assertAuthenticated();
         $response->assertRedirect(route('dashboard', absolute: false));
+        $this->assertDatabaseHas(LogAktivitas::class, [
+            'pengguna_id' => $admin->id,
+            'modul' => 'autentikasi',
+            'aksi' => 'login',
+        ]);
+    }
+
+    public function test_kasir_dapat_login_menggunakan_username_dan_diarahkan_ke_kasir(): void
+    {
+        $kasir = User::factory()->kasir()->create([
+            'nama_pengguna' => 'kasirpagi',
+        ]);
+
+        $response = $this->post('/login', [
+            'email' => 'kasirpagi',
+            'password' => 'password',
+        ]);
+
+        $this->assertAuthenticated();
+        $response->assertRedirect(route('kasir.index', absolute: false));
+    }
+
+    public function test_akun_nonaktif_tidak_dapat_login(): void
+    {
+        $nonaktif = User::factory()->kasir()->nonaktif()->create();
+
+        $response = $this->post('/login', [
+            'email' => $nonaktif->email,
+            'password' => 'password',
+        ]);
+
+        $this->assertGuest();
+        $response->assertSessionHasErrors('email');
     }
 
     public function test_users_can_not_authenticate_with_invalid_password(): void
@@ -49,6 +83,6 @@ class AuthenticationTest extends TestCase
         $response = $this->actingAs($user)->post('/logout');
 
         $this->assertGuest();
-        $response->assertRedirect('/');
+        $response->assertRedirect('/login');
     }
 }

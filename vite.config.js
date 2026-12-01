@@ -14,9 +14,12 @@ export default defineConfig({
             registerType: 'autoUpdate',
             injectRegister: 'auto',
             manifest: {
-                name: 'Al-Anwar Kopontren',
-                short_name: 'Al-Anwar',
-                description: 'Koperasi Pondok Pesantren Al-Anwar',
+                name: 'Kopontren Al-Anwar POS',
+                short_name: 'Kopontren',
+                description: 'Aplikasi POS Koperasi Pondok Pesantren Al-Anwar',
+                start_url: '/kasir',
+                display: 'standalone',
+                background_color: '#f8faf9',
                 theme_color: '#047857',
                 icons: [
                     {

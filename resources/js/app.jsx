@@ -5,10 +5,24 @@ import { createInertiaApp } from '@inertiajs/react';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { createRoot } from 'react-dom/client';
 
-const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
+const appName = import.meta.env.VITE_APP_NAME || 'Kopontren Al-Anwar';
+
+// Mencegah nilai input angka berubah tidak sengaja saat scroll mouse
+if (typeof document !== 'undefined') {
+    document.addEventListener(
+        'wheel',
+        () => {
+            const aktif = document.activeElement;
+            if (aktif && aktif.tagName === 'INPUT' && aktif.type === 'number') {
+                aktif.blur();
+            }
+        },
+        { passive: true },
+    );
+}
 
 createInertiaApp({
-    title: (title) => `${title} - ${appName}`,
+    title: (title) => (title ? `${title} — ${appName}` : appName),
     resolve: (name) =>
         resolvePageComponent(
             `./Pages/${name}.jsx`,
@@ -20,6 +34,6 @@ createInertiaApp({
         root.render(<App {...props} />);
     },
     progress: {
-        color: '#4B5563',
+        color: '#047857',
     },
 });

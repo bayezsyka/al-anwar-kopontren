@@ -1,176 +1,234 @@
-import ApplicationLogo from '@/Components/ApplicationLogo';
-import Dropdown from '@/Components/Dropdown';
-import NavLink from '@/Components/NavLink';
-import ResponsiveNavLink from '@/Components/ResponsiveNavLink';
-import { Link, usePage } from '@inertiajs/react';
+import MobileTopbar from '@/Components/Layout/MobileTopbar';
+import PageHeader from '@/Components/Layout/PageHeader';
+import Sidebar from '@/Components/Layout/Sidebar';
+import { router, usePage } from '@inertiajs/react';
+import {
+    Activity,
+    AlertCircle,
+    ArrowLeftRight,
+    BarChart3,
+    BookOpen,
+    CheckCircle2,
+    CreditCard,
+    LayoutDashboard,
+    Package,
+    Scale,
+    Settings,
+    ShoppingBag,
+    Tags,
+    Users,
+    Wallet,
+} from 'lucide-react';
 import { useState } from 'react';
 
-export default function AuthenticatedLayout({ header, children }) {
-    const user = usePage().props.auth.user;
+export default function AuthenticatedLayout({ judul, header, aksiKanan, children }) {
+    const { auth, pengaturanKoperasi, flash } = usePage().props;
+    const user = auth?.user;
+    const adalahAdmin = user?.peran === 'admin';
+    const judulHalaman = judul || header;
 
-    const [showingNavigationDropdown, setShowingNavigationDropdown] =
-        useState(false);
+    const [sidebarOpen, setSidebarOpen] = useState(false);
+
+    // Inisialisasi sinkron dari localStorage untuk mencegah kedipan saat refresh
+    const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
+        if (typeof window !== 'undefined') {
+            return window.localStorage.getItem('kopontren.sidebar.collapsed') === 'true';
+        }
+        return false;
+    });
+
+    const [isDark, setIsDark] = useState(() => {
+        if (typeof window !== 'undefined') {
+            return window.localStorage.getItem('kopontren.tema.gelap') === 'true';
+        }
+        return false;
+    });
+
+    const toggleSidebarCollapse = () => {
+        setSidebarCollapsed((prev) => {
+            const next = !prev;
+            if (typeof window !== 'undefined') {
+                window.localStorage.setItem('kopontren.sidebar.collapsed', String(next));
+            }
+            return next;
+        });
+    };
+
+    const toggleTheme = () => {
+        setIsDark((prev) => {
+            const next = !prev;
+            if (typeof window !== 'undefined') {
+                window.localStorage.setItem('kopontren.tema.gelap', String(next));
+                document.documentElement.classList.toggle('dark', next);
+            }
+            return next;
+        });
+    };
+
+    const groups = [
+        {
+            title: 'Operasional',
+            items: [
+                ...(adalahAdmin
+                    ? [
+                          {
+                              label: 'Dashboard',
+                              href: route('dashboard'),
+                              aktif: route().current('dashboard'),
+                              ikon: LayoutDashboard,
+                          },
+                      ]
+                    : []),
+                {
+                    label: 'Kasir',
+                    href: route('kasir.index'),
+                    aktif: route().current('kasir.*'),
+                    ikon: ShoppingBag,
+                },
+                {
+                    label: 'Pembayaran',
+                    href: route('pembayaran.index'),
+                    aktif: route().current('pembayaran.*'),
+                    ikon: CreditCard,
+                },
+            ],
+        },
+        ...(adalahAdmin
+            ? [
+                  {
+                      title: 'Master Data',
+                      items: [
+                          {
+                              label: 'Kategori Produk',
+                              href: route('master.kategori-produk.index'),
+                              aktif: route().current('master.kategori-produk.*'),
+                              ikon: Tags,
+                          },
+                          {
+                              label: 'Satuan Produk',
+                              href: route('master.satuan-produk.index'),
+                              aktif: route().current('master.satuan-produk.*'),
+                              ikon: Scale,
+                          },
+                          {
+                              label: 'Kategori Keuangan',
+                              href: route('master.kategori-keuangan.index'),
+                              aktif: route().current('master.kategori-keuangan.*'),
+                              ikon: BookOpen,
+                          },
+                      ],
+                  },
+                  {
+                      title: 'Katalog & Stok',
+                      items: [
+                          {
+                              label: 'Produk',
+                              href: route('produk.index'),
+                              aktif: route().current('produk.*'),
+                              ikon: Package,
+                          },
+                          {
+                              label: 'Inventaris',
+                              href: route('inventaris.index'),
+                              aktif: route().current('inventaris.*'),
+                              ikon: ArrowLeftRight,
+                          },
+                      ],
+                  },
+                  {
+                      title: 'Laporan & Keuangan',
+                      items: [
+                          {
+                              label: 'Laporan Penjualan',
+                              href: route('laporan.index'),
+                              aktif: route().current('laporan.*'),
+                              ikon: BarChart3,
+                          },
+                          {
+                              label: 'Keuangan',
+                              href: route('keuangan.index'),
+                              aktif: route().current('keuangan.*'),
+                              ikon: Wallet,
+                          },
+                      ],
+                  },
+                  {
+                      title: 'Sistem',
+                      items: [
+                          {
+                              label: 'Manajemen Akun',
+                              href: route('pengguna.index'),
+                              aktif: route().current('pengguna.*'),
+                              ikon: Users,
+                          },
+                          {
+                              label: 'Log Aktivitas',
+                              href: route('aktivitas.index'),
+                              aktif: route().current('aktivitas.*'),
+                              ikon: Activity,
+                          },
+                          {
+                              label: 'Pengaturan',
+                              href: route('pengaturan.index'),
+                              aktif: route().current('pengaturan.*'),
+                              ikon: Settings,
+                          },
+                      ],
+                  },
+              ]
+            : []),
+    ];
+
+    const keluar = () => {
+        router.post(route('logout'));
+    };
 
     return (
-        <div className="min-h-screen bg-gray-100 dark:bg-gray-900">
-            <nav className="border-b border-gray-100 bg-white dark:border-gray-700 dark:bg-gray-800">
-                <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                    <div className="flex h-16 justify-between">
-                        <div className="flex">
-                            <div className="flex shrink-0 items-center">
-                                <Link href="/">
-                                    <ApplicationLogo className="block h-9 w-auto fill-current text-gray-800 dark:text-gray-200" />
-                                </Link>
-                            </div>
+        <div className="min-h-screen overflow-x-clip bg-[#f8faf9] text-slate-900 antialiased transition-colors duration-200 dark:bg-slate-950 dark:text-slate-100">
+            <Sidebar
+                open={sidebarOpen}
+                onClose={() => setSidebarOpen(false)}
+                collapsed={sidebarCollapsed}
+                onToggleCollapse={toggleSidebarCollapse}
+                groups={groups}
+                brandName={pengaturanKoperasi?.nama_koperasi || 'Kopontren Al-Anwar'}
+                homeHref={adalahAdmin ? route('dashboard') : route('kasir.index')}
+                user={user}
+                isDark={isDark}
+                onToggleTheme={toggleTheme}
+                onLogout={keluar}
+            />
 
-                            <div className="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
-                                <NavLink
-                                    href={route('dashboard')}
-                                    active={route().current('dashboard')}
-                                >
-                                    Dashboard
-                                </NavLink>
-                            </div>
+            <div
+                className={`flex min-h-screen min-w-0 flex-col transition-[padding] duration-300 ${
+                    sidebarCollapsed ? 'lg:pl-16' : 'lg:pl-64'
+                }`}
+            >
+                <MobileTopbar
+                    title={typeof judulHalaman === 'string' ? judulHalaman : 'POS'}
+                    roleLabel={adalahAdmin ? 'Admin' : 'Kasir'}
+                    onMenuClick={() => setSidebarOpen(true)}
+                />
+
+                <main className="min-w-0 flex-1 px-3 py-4 sm:px-6 sm:py-5 lg:px-8">
+                    <PageHeader title={judulHalaman}>{aksiKanan}</PageHeader>
+
+                    {flash?.sukses && (
+                        <div className="no-print mb-4 flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800 dark:border-emerald-900/50 dark:bg-emerald-950/60 dark:text-emerald-300">
+                            <CheckCircle2 className="h-4 w-4 shrink-0" />
+                            <span>{flash.sukses}</span>
                         </div>
-
-                        <div className="hidden sm:ms-6 sm:flex sm:items-center">
-                            <div className="relative ms-3">
-                                <Dropdown>
-                                    <Dropdown.Trigger>
-                                        <span className="inline-flex rounded-md">
-                                            <button
-                                                type="button"
-                                                className="inline-flex items-center rounded-md border border-transparent bg-white px-3 py-2 text-sm font-medium leading-4 text-gray-500 transition duration-150 ease-in-out hover:text-gray-700 focus:outline-none dark:bg-gray-800 dark:text-gray-400 dark:hover:text-gray-300"
-                                            >
-                                                {user.name}
-
-                                                <svg
-                                                    className="-me-0.5 ms-2 h-4 w-4"
-                                                    xmlns="http://www.w3.org/2000/svg"
-                                                    viewBox="0 0 20 20"
-                                                    fill="currentColor"
-                                                >
-                                                    <path
-                                                        fillRule="evenodd"
-                                                        d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
-                                                        clipRule="evenodd"
-                                                    />
-                                                </svg>
-                                            </button>
-                                        </span>
-                                    </Dropdown.Trigger>
-
-                                    <Dropdown.Content>
-                                        <Dropdown.Link
-                                            href={route('profile.edit')}
-                                        >
-                                            Profile
-                                        </Dropdown.Link>
-                                        <Dropdown.Link
-                                            href={route('logout')}
-                                            method="post"
-                                            as="button"
-                                        >
-                                            Log Out
-                                        </Dropdown.Link>
-                                    </Dropdown.Content>
-                                </Dropdown>
-                            </div>
+                    )}
+                    {flash?.error && (
+                        <div className="no-print mb-4 flex items-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-800 dark:border-rose-900/50 dark:bg-rose-950/60 dark:text-rose-300">
+                            <AlertCircle className="h-4 w-4 shrink-0" />
+                            <span>{flash.error}</span>
                         </div>
+                    )}
 
-                        <div className="-me-2 flex items-center sm:hidden">
-                            <button
-                                onClick={() =>
-                                    setShowingNavigationDropdown(
-                                        (previousState) => !previousState,
-                                    )
-                                }
-                                className="inline-flex items-center justify-center rounded-md p-2 text-gray-400 transition duration-150 ease-in-out hover:bg-gray-100 hover:text-gray-500 focus:bg-gray-100 focus:text-gray-500 focus:outline-none dark:text-gray-500 dark:hover:bg-gray-900 dark:hover:text-gray-400 dark:focus:bg-gray-900 dark:focus:text-gray-400"
-                            >
-                                <svg
-                                    className="h-6 w-6"
-                                    stroke="currentColor"
-                                    fill="none"
-                                    viewBox="0 0 24 24"
-                                >
-                                    <path
-                                        className={
-                                            !showingNavigationDropdown
-                                                ? 'inline-flex'
-                                                : 'hidden'
-                                        }
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                        strokeWidth="2"
-                                        d="M4 6h16M4 12h16M4 18h16"
-                                    />
-                                    <path
-                                        className={
-                                            showingNavigationDropdown
-                                                ? 'inline-flex'
-                                                : 'hidden'
-                                        }
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                        strokeWidth="2"
-                                        d="M6 18L18 6M6 6l12 12"
-                                    />
-                                </svg>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                <div
-                    className={
-                        (showingNavigationDropdown ? 'block' : 'hidden') +
-                        ' sm:hidden'
-                    }
-                >
-                    <div className="space-y-1 pb-3 pt-2">
-                        <ResponsiveNavLink
-                            href={route('dashboard')}
-                            active={route().current('dashboard')}
-                        >
-                            Dashboard
-                        </ResponsiveNavLink>
-                    </div>
-
-                    <div className="border-t border-gray-200 pb-1 pt-4 dark:border-gray-600">
-                        <div className="px-4">
-                            <div className="text-base font-medium text-gray-800 dark:text-gray-200">
-                                {user.name}
-                            </div>
-                            <div className="text-sm font-medium text-gray-500">
-                                {user.email}
-                            </div>
-                        </div>
-
-                        <div className="mt-3 space-y-1">
-                            <ResponsiveNavLink href={route('profile.edit')}>
-                                Profile
-                            </ResponsiveNavLink>
-                            <ResponsiveNavLink
-                                method="post"
-                                href={route('logout')}
-                                as="button"
-                            >
-                                Log Out
-                            </ResponsiveNavLink>
-                        </div>
-                    </div>
-                </div>
-            </nav>
-
-            {header && (
-                <header className="bg-white shadow dark:bg-gray-800">
-                    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-                        {header}
-                    </div>
-                </header>
-            )}
-
-            <main>{children}</main>
+                    {children}
+                </main>
+            </div>
         </div>
     );
 }
