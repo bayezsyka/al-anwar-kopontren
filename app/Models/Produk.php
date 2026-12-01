@@ -90,4 +90,29 @@ class Produk extends Model
     {
         return $query->whereColumn('stok', '<=', 'stok_minimum');
     }
+
+    public static function buatKodeSkuOtomatis(?int $kategoriProdukId = null): string
+    {
+        $kodeKategori = 'UMM';
+        if ($kategoriProdukId) {
+            $kategori = KategoriProduk::query()->find($kategoriProdukId);
+            $bersih = preg_replace('/[^A-Z0-9]/', '', strtoupper((string) ($kategori?->kode ?? '')));
+            if ($bersih !== '') {
+                $kodeKategori = substr($bersih, 0, 6);
+            }
+        }
+
+        $awalan = "KPT-{$kodeKategori}-";
+        $jumlahEksisting = self::withTrashed()
+            ->where('kode_sku', 'like', "{$awalan}%")
+            ->count();
+
+        $urutan = $jumlahEksisting + 1;
+        do {
+            $kandidat = $awalan . str_pad((string) $urutan, 3, '0', STR_PAD_LEFT);
+            $urutan++;
+        } while (self::withTrashed()->where('kode_sku', $kandidat)->exists());
+
+        return $kandidat;
+    }
 }

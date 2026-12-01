@@ -67,7 +67,7 @@ export default function KasirIndex({
             if (!kunci) return true;
             return (
                 p.nama.toLowerCase().includes(kunci) ||
-                p.kode_sku.toLowerCase().includes(kunci) ||
+                (p.kode_sku && p.kode_sku.toLowerCase().includes(kunci)) ||
                 (p.barcode && p.barcode.toLowerCase().includes(kunci))
             );
         });
@@ -160,7 +160,7 @@ export default function KasirIndex({
         const cocokPersis = daftarProduk.find(
             (p) =>
                 (p.barcode && p.barcode.toLowerCase() === kode) ||
-                p.kode_sku.toLowerCase() === kode,
+                (p.kode_sku && p.kode_sku.toLowerCase() === kode),
         );
 
         if (cocokPersis) {
@@ -180,7 +180,7 @@ export default function KasirIndex({
         const cocokPersis = daftarProduk.find(
             (p) =>
                 (p.barcode && p.barcode.toLowerCase() === kode) ||
-                p.kode_sku.toLowerCase() === kode,
+                (p.kode_sku && p.kode_sku.toLowerCase() === kode),
         );
 
         if (cocokPersis) {

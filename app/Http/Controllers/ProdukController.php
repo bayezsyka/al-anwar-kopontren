@@ -66,12 +66,15 @@ class ProdukController extends Controller
 
         DB::transaction(function () use ($pengguna, $data, $pathFoto) {
             $stokAwal = (int) ($data['stok'] ?? 0);
+            $kodeSku = filled($data['kode_sku'] ?? null)
+                ? strtoupper(trim((string) $data['kode_sku']))
+                : Produk::buatKodeSkuOtomatis((int) $data['kategori_produk_id']);
 
             $produk = Produk::query()->create([
                 'kategori_produk_id' => $data['kategori_produk_id'],
                 'satuan_produk_id' => $data['satuan_produk_id'],
-                'kode_sku' => strtoupper(trim($data['kode_sku'])),
-                'barcode' => $data['barcode'] ? trim($data['barcode']) : null,
+                'kode_sku' => $kodeSku,
+                'barcode' => ! empty($data['barcode']) ? trim((string) $data['barcode']) : null,
                 'nama' => trim($data['nama']),
                 'foto' => $pathFoto,
                 'harga_beli' => (int) $data['harga_beli'],
@@ -124,11 +127,15 @@ class ProdukController extends Controller
             $pathFoto = null;
         }
 
+        $kodeSku = filled($data['kode_sku'] ?? null)
+            ? strtoupper(trim((string) $data['kode_sku']))
+            : ($produk->kode_sku ?: Produk::buatKodeSkuOtomatis((int) $data['kategori_produk_id']));
+
         $produk->update([
             'kategori_produk_id' => $data['kategori_produk_id'],
             'satuan_produk_id' => $data['satuan_produk_id'],
-            'kode_sku' => strtoupper(trim($data['kode_sku'])),
-            'barcode' => $data['barcode'] ? trim($data['barcode']) : null,
+            'kode_sku' => $kodeSku,
+            'barcode' => ! empty($data['barcode']) ? trim((string) $data['barcode']) : null,
             'nama' => trim($data['nama']),
             'foto' => $pathFoto,
             'harga_beli' => (int) $data['harga_beli'],

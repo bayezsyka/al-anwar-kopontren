@@ -19,7 +19,7 @@ class SimpanProdukRequest extends FormRequest
         return [
             'kategori_produk_id' => ['required', 'exists:kategori_produk,id'],
             'satuan_produk_id' => ['required', 'exists:satuan_produk,id'],
-            'kode_sku' => ['required', 'string', 'max:60', Rule::unique('produk', 'kode_sku')->ignore($produkId)],
+            'kode_sku' => ['nullable', 'string', 'max:60', Rule::unique('produk', 'kode_sku')->ignore($produkId)],
             'barcode' => ['nullable', 'string', 'max:100', Rule::unique('produk', 'barcode')->ignore($produkId)],
             'nama' => ['required', 'string', 'max:150'],
             'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
@@ -37,7 +37,6 @@ class SimpanProdukRequest extends FormRequest
         return [
             'kategori_produk_id.required' => 'Kategori produk wajib dipilih.',
             'satuan_produk_id.required' => 'Satuan produk wajib dipilih.',
-            'kode_sku.required' => 'Kode SKU wajib diisi.',
             'kode_sku.unique' => 'Kode SKU sudah digunakan produk lain.',
             'barcode.unique' => 'Barcode sudah terdaftar pada produk lain.',
             'nama.required' => 'Nama produk wajib diisi.',

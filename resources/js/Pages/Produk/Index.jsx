@@ -543,7 +543,7 @@ export default function ProdukIndex({
 
                             <div>
                                 <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
-                                    Kode SKU
+                                    Kode SKU (Opsional)
                                 </label>
                                 <input
                                     type="text"
@@ -551,6 +551,7 @@ export default function ProdukIndex({
                                     onChange={(e) =>
                                         formProduk.setData('kode_sku', e.target.value)
                                     }
+                                    placeholder="Otomatis jika dikosongkan"
                                     className="mt-1 min-h-[42px] w-full rounded-lg text-sm"
                                 />
                                 {formProduk.errors.kode_sku && (
@@ -562,7 +563,7 @@ export default function ProdukIndex({
 
                             <div>
                                 <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
-                                    Barcode
+                                    Barcode (Opsional)
                                 </label>
                                 <div className="mt-1 flex gap-1.5">
                                     <input
@@ -571,6 +572,7 @@ export default function ProdukIndex({
                                         onChange={(e) =>
                                             formProduk.setData('barcode', e.target.value)
                                         }
+                                        placeholder="Kosongkan jika tanpa barcode"
                                         className="min-h-[42px] w-full rounded-lg text-sm"
                                     />
                                     <button
