@@ -56,14 +56,19 @@ class KatalogPublikController extends Controller
             ->orderBy('nama')
             ->get(['id', 'nama', 'kode']);
 
-        $pengaturan = PengaturanKoperasi::ambilAktif();
+        $pengaturan = PengaturanKoperasi::query()->orderBy('id')->first();
 
         return response()->json([
-            'koperasi' => [
+            'koperasi' => $pengaturan ? [
                 'nama_koperasi' => $pengaturan->nama_koperasi,
                 'subjudul' => $pengaturan->subjudul,
                 'alamat' => $pengaturan->alamat,
                 'telepon' => $pengaturan->telepon,
+            ] : [
+                'nama_koperasi' => 'Kopontren Al-Anwar',
+                'subjudul' => 'Koperasi Pondok Pesantren Al-Anwar Pakijangan',
+                'alamat' => 'Jl. Raya Pakijangan No. 08, Bulakamba, Brebes, Jawa Tengah',
+                'telepon' => '(0283) 870290',
             ],
             'daftar_kategori' => $daftarKategori,
             'daftar_produk' => $daftarProduk,
