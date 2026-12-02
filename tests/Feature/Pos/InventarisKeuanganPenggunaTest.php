@@ -49,8 +49,20 @@ class InventarisKeuanganPenggunaTest extends TestCase
             ->assertSessionHasErrors(['stok' => 'Stok awal wajib diisi.']);
         $this->assertDatabaseCount('produk', 0);
 
-        $this->post(route('produk.store'), $data)->assertRedirect()->assertSessionHasNoErrors();
-        $this->assertDatabaseHas('produk', ['nama' => 'Buku Tulis', 'stok' => 10, 'foto' => null]);
+        $this->post(route('produk.store'), array_replace($data, [
+            'harga_beli' => '03000',
+            'harga_jual' => '04500',
+            'stok' => '010',
+            'stok_minimum' => '005',
+        ]))->assertRedirect()->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('produk', [
+            'nama' => 'Buku Tulis',
+            'harga_beli' => 3000,
+            'harga_jual' => 4500,
+            'stok' => 10,
+            'stok_minimum' => 5,
+            'foto' => null,
+        ]);
     }
 
     public function test_foto_produk_dan_stok_awal_dapat_disimpan_dan_batas_foto_divalidasi(): void

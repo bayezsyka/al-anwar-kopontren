@@ -12,6 +12,21 @@ class SimpanProdukRequest extends FormRequest
         return $this->user()?->adalahAdmin() ?? false;
     }
 
+    protected function prepareForValidation(): void
+    {
+        $angka = [];
+
+        foreach (['harga_beli', 'harga_jual', 'stok', 'stok_minimum'] as $kolom) {
+            $nilai = $this->input($kolom);
+
+            if (is_string($nilai) && ctype_digit($nilai)) {
+                $angka[$kolom] = ltrim($nilai, '0') ?: '0';
+            }
+        }
+
+        $this->merge($angka);
+    }
+
     public function rules(): array
     {
         $produkId = $this->route('produk')?->id;
