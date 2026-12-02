@@ -44,8 +44,13 @@ class SimpanProdukRequest extends FormRequest
             'foto.mimes' => 'Format foto produk harus JPG, JPEG, PNG, atau WEBP.',
             'foto.max' => 'Ukuran foto produk maksimal 5 MB.',
             'harga_beli.required' => 'Harga beli wajib diisi.',
+            'harga_beli.integer' => 'Harga beli harus berupa angka bulat tanpa titik atau koma.',
             'harga_jual.required' => 'Harga jual wajib diisi.',
+            'harga_jual.integer' => 'Harga jual harus berupa angka bulat tanpa titik atau koma.',
+            'stok.required' => 'Stok awal wajib diisi.',
+            'stok.integer' => 'Stok awal harus berupa angka bulat.',
             'stok_minimum.required' => 'Batas stok minimum wajib diisi.',
+            'stok_minimum.integer' => 'Stok minimum harus berupa angka bulat.',
         ];
     }
 }

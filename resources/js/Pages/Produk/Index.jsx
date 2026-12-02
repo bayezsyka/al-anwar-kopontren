@@ -668,6 +668,13 @@ export default function ProdukIndex({
                             </div>
                         </div>
 
+                        {Object.keys(formProduk.errors).length > 0 && (
+                            <ul role="alert" className="mt-4 list-disc space-y-1 pl-5 text-sm text-rose-700 dark:text-rose-300">
+                                {Object.entries(formProduk.errors).map(([kolom, pesan]) => (
+                                    <li key={kolom}>{pesan}</li>
+                                ))}
+                            </ul>
+                        )}
                         <div className="mt-6 flex justify-end gap-2">
                             <button
                                 type="button"

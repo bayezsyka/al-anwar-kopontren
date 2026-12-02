@@ -23,6 +23,36 @@ class InventarisKeuanganPenggunaTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_form_produk_tanpa_foto_menyimpan_stok_dan_menjelaskan_kesalahan(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $kategori = KategoriProduk::query()->create(['nama' => 'ATK', 'kode' => 'ATK', 'aktif' => true]);
+        $satuan = SatuanProduk::query()->create(['nama' => 'Pieces', 'singkatan' => 'pcs']);
+        $data = [
+            'kategori_produk_id' => (string) $kategori->id,
+            'satuan_produk_id' => (string) $satuan->id,
+            'nama' => 'Buku Tulis',
+            'foto' => '',
+            'kode_sku' => '',
+            'barcode' => '',
+            'harga_beli' => '3000',
+            'harga_jual' => '4500',
+            'stok' => '10',
+            'stok_minimum' => '5',
+            'aktif' => '1',
+            'hapus_foto' => '0',
+        ];
+
+        $this->actingAs($admin)->from(route('produk.index'))
+            ->post(route('produk.store'), array_replace($data, ['stok' => '']))
+            ->assertRedirect(route('produk.index'))
+            ->assertSessionHasErrors(['stok' => 'Stok awal wajib diisi.']);
+        $this->assertDatabaseCount('produk', 0);
+
+        $this->post(route('produk.store'), $data)->assertRedirect()->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('produk', ['nama' => 'Buku Tulis', 'stok' => 10, 'foto' => null]);
+    }
+
     public function test_foto_produk_dan_stok_awal_dapat_disimpan_dan_batas_foto_divalidasi(): void
     {
         Storage::fake('public');
