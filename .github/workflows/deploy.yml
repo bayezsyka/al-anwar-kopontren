@@ -1,0 +1,90 @@
+name: Build & Deploy POS Kopontren ke Hostinger
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build-dan-deploy:
+    name: Build & Deploy ke Hostinger
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Kode Sumber
+        uses: actions/checkout@v4
+
+      - name: Periksa Kesiapan Secret Deploy
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          TARGET_PATH: ${{ secrets.TARGET_PATH }}
+        run: |
+          if [ -n "$SSH_HOST" ] && [ -n "$SSH_PORT" ] && [ -n "$SSH_USER" ] && [ -n "$SSH_PRIVATE_KEY" ] && [ -n "$TARGET_PATH" ]; then
+            echo "SIAP_DEPLOY=true" >> "$GITHUB_ENV"
+          else
+            echo "SIAP_DEPLOY=false" >> "$GITHUB_ENV"
+            echo "::warning::Secret SSH_HOST, SSH_PORT, SSH_USER, SSH_PRIVATE_KEY, atau TARGET_PATH belum diatur pada repo ini. Deploy ke Hostinger dilewati."
+          fi
+
+      - name: Setup PHP 8.4
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, xml, ctype, iconv, intl, pdo_mysql, bcmath, zip, gd
+          coverage: none
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+
+      - name: Pasang Dependensi Composer Produksi
+        run: composer install --no-dev --prefer-dist --optimize-autoloader --no-progress --no-interaction
+
+      - name: Pasang Dependensi NPM & Build Aset Vite
+        run: |
+          npm ci
+          npm run build
+
+      - name: Konfigurasi Kunci SSH
+        if: env.SIAP_DEPLOY == 'true'
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -p "${{ secrets.SSH_PORT }}" -H "${{ secrets.SSH_HOST }}" >> ~/.ssh/known_hosts
+
+      - name: Sinkronisasi File ke Hostinger via Rsync
+        if: env.SIAP_DEPLOY == 'true'
+        run: |
+          rsync -avz --delete -e "ssh -p ${{ secrets.SSH_PORT }} -i ~/.ssh/id_ed25519 -o StrictHostKeyChecking=accept-new" \
+            --exclude='.git/' \
+            --exclude='.github/' \
+            --exclude='node_modules/' \
+            --exclude='.env' \
+            --exclude='storage/' \
+            --exclude='public/storage' \
+            --exclude='.agents/' \
+            --exclude='.gemini/' \
+            --exclude='tests/' \
+            --exclude='phpunit.xml' \
+            --exclude='.phpunit.result.cache' \
+            ./ "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}:${{ secrets.TARGET_PATH }}/"
+
+      - name: Migrasi Database & Optimasi Laravel
+        if: env.SIAP_DEPLOY == 'true'
+        run: |
+          ssh -p "${{ secrets.SSH_PORT }}" -i ~/.ssh/id_ed25519 -o StrictHostKeyChecking=accept-new "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}" "
+            cd ${{ secrets.TARGET_PATH }} && \
+            php artisan storage:link || true && \
+            php artisan migrate --force && \
+            php artisan optimize:clear && \
+            php artisan config:cache && \
+            php artisan route:cache && \
+            php artisan view:cache
+          "

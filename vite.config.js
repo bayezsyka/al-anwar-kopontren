@@ -23,14 +23,14 @@ export default defineConfig({
                 theme_color: '#047857',
                 icons: [
                     {
-                        src: '/images/logo.png',
+                        src: '/images/logo.webp',
                         sizes: '192x192',
-                        type: 'image/png'
+                        type: 'image/webp'
                     },
                     {
-                        src: '/images/logo.png',
+                        src: '/images/logo.webp',
                         sizes: '512x512',
-                        type: 'image/png'
+                        type: 'image/webp'
                     }
                 ]
             },
@@ -38,7 +38,7 @@ export default defineConfig({
                 enabled: true
             },
             workbox: {
-                globPatterns: ['**/*.{js,css,html,ico,png,svg}']
+                globPatterns: ['**/*.{js,css,html,ico,png,svg,webp}']
             }
         })
 

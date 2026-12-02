@@ -61,13 +61,18 @@ export default function Sidebar({
                         <Link
                             href={homeHref}
                             onClick={onClose}
-                            className={`overflow-hidden whitespace-nowrap text-base font-bold tracking-tight text-slate-900 transition-all duration-300 ease-in-out dark:text-white ${
+                            className={`flex items-center gap-2 overflow-hidden whitespace-nowrap text-base font-bold tracking-tight text-slate-900 transition-all duration-300 ease-in-out dark:text-white ${
                                 visuallyCollapsed
                                     ? 'pointer-events-none max-w-0 pl-0 opacity-0'
                                     : 'max-w-[184px] pl-2 opacity-100'
                             }`}
                         >
-                            {brandName}
+                            <img
+                                src="/images/logo.webp"
+                                alt={brandName}
+                                className="h-7 w-7 shrink-0 object-contain"
+                            />
+                            <span className="truncate">{brandName}</span>
                         </Link>
 
                         <div

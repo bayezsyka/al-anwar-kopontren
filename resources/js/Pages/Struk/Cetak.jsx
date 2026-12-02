@@ -82,6 +82,13 @@ export default function CetakStruk({ penjualan, pengaturan, lebarKertas = '58mm'
                     }`}
                 >
                 <div className="border-b border-dashed border-slate-400 pb-2 text-center">
+                    {pengaturan.tampilkan_logo_struk && (
+                        <img
+                            src="/images/logo.webp"
+                            alt={pengaturan.nama_koperasi}
+                            className="mx-auto mb-1.5 h-10 w-10 object-contain grayscale print:grayscale"
+                        />
+                    )}
                     <div className="text-sm font-bold leading-tight">
                         {pengaturan.nama_koperasi}
                     </div>

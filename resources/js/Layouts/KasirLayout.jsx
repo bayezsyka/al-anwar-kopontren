@@ -43,8 +43,15 @@ export default function KasirLayout({ children }) {
             <header className="no-print sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/95">
                 <div className="flex h-14 items-center justify-between gap-2 px-3 sm:px-6">
                     <div className="flex min-w-0 items-center gap-2 sm:gap-4">
-                        <div className="hidden truncate text-sm font-bold tracking-tight text-slate-900 dark:text-white sm:block sm:text-base">
-                            {pengaturanKoperasi?.nama_koperasi || 'Kopontren Al-Anwar'}
+                        <div className="flex items-center gap-2">
+                            <img
+                                src="/images/logo.webp"
+                                alt={pengaturanKoperasi?.nama_koperasi || 'Kopontren Al-Anwar'}
+                                className="h-7 w-7 shrink-0 object-contain"
+                            />
+                            <div className="hidden truncate text-sm font-bold tracking-tight text-slate-900 dark:text-white sm:block sm:text-base">
+                                {pengaturanKoperasi?.nama_koperasi || 'Kopontren Al-Anwar'}
+                            </div>
                         </div>
 
                         <nav className="flex items-center gap-1">

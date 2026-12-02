@@ -13,6 +13,11 @@ export default function MobileTopbar({ title, roleLabel = 'POS', onMenuClick }) 
                     >
                         <Menu className="h-4 w-4" />
                     </button>
+                    <img
+                        src="/images/logo.webp"
+                        alt="Kopontren Al-Anwar"
+                        className="h-7 w-7 shrink-0 object-contain"
+                    />
                     <div className="flex min-w-0 items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
                         <span className="font-semibold">{roleLabel}</span>
                         <span>/</span>
