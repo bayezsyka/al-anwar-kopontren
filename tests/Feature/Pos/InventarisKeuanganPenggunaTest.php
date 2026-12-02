@@ -14,12 +14,44 @@ use App\Models\SatuanProduk;
 use App\Models\TransaksiKeuangan;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class InventarisKeuanganPenggunaTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_foto_produk_dan_stok_awal_dapat_disimpan_dan_batas_foto_divalidasi(): void
+    {
+        Storage::fake('public');
+        $admin = User::factory()->admin()->create();
+        $kategori = KategoriProduk::query()->create(['nama' => 'ATK', 'kode' => 'ATK', 'aktif' => true]);
+        $satuan = SatuanProduk::query()->create(['nama' => 'Pieces', 'singkatan' => 'pcs']);
+        $data = [
+            'kategori_produk_id' => $kategori->id,
+            'satuan_produk_id' => $satuan->id,
+            'nama' => 'Buku Tulis',
+            'harga_beli' => 3000,
+            'harga_jual' => 4500,
+            'stok' => 10,
+            'stok_minimum' => 3,
+        ];
+
+        $this->actingAs($admin)->post(route('produk.store'), $data + [
+            'foto' => UploadedFile::fake()->image('produk.jpg')->size(3500),
+        ])->assertSessionHasNoErrors()->assertRedirect();
+
+        $produk = Produk::query()->sole();
+        $this->assertSame(10, $produk->stok);
+        Storage::disk('public')->assertExists($produk->foto);
+
+        $this->post(route('produk.store'), $data + [
+            'foto' => UploadedFile::fake()->image('terlalu-besar.jpg')->size(5121),
+        ])->assertSessionHasErrors(['foto' => 'Ukuran foto produk maksimal 5 MB.']);
+        $this->assertDatabaseCount('produk', 1);
+    }
 
     public function test_admin_dapat_mengelola_produk_dan_mutasi_stok(): void
     {
