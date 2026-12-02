@@ -1,3 +1,4 @@
+import IntegerField from '@/Components/IntegerField';
 import ModalScannerBarcode from '@/Components/ModalScannerBarcode';
 import Pagination from '@/Components/Pagination';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
@@ -591,67 +592,21 @@ export default function ProdukIndex({
                                 )}
                             </div>
 
-                            <div>
-                                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
-                                    Harga Beli (Rp)
-                                </label>
-                                <input
-                                    type="number"
-                                    min="0"
-                                    value={formProduk.data.harga_beli}
-                                    onChange={(e) =>
-                                        formProduk.setData('harga_beli', e.target.value)
-                                    }
-                                    className="mt-1 min-h-[42px] w-full rounded-lg text-sm"
+                            {[
+                                ['harga_beli', 'Harga Beli (Rp)'],
+                                ['harga_jual', 'Harga Jual (Rp)'],
+                                ...(!produkEdit ? [['stok', 'Stok Awal']] : []),
+                                ['stok_minimum', 'Stok Minimum'],
+                            ].map(([kolom, label]) => (
+                                <IntegerField
+                                    key={kolom}
+                                    id={`produk-${kolom}`}
+                                    label={label}
+                                    value={formProduk.data[kolom]}
+                                    onChange={(angka) => formProduk.setData(kolom, angka)}
+                                    error={formProduk.errors[kolom]}
                                 />
-                            </div>
-
-                            <div>
-                                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
-                                    Harga Jual (Rp)
-                                </label>
-                                <input
-                                    type="number"
-                                    min="0"
-                                    value={formProduk.data.harga_jual}
-                                    onChange={(e) =>
-                                        formProduk.setData('harga_jual', e.target.value)
-                                    }
-                                    className="mt-1 min-h-[42px] w-full rounded-lg text-sm"
-                                />
-                            </div>
-
-                            {!produkEdit && (
-                                <div>
-                                    <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
-                                        Stok Awal
-                                    </label>
-                                    <input
-                                        type="number"
-                                        min="0"
-                                        value={formProduk.data.stok}
-                                        onChange={(e) =>
-                                            formProduk.setData('stok', e.target.value)
-                                        }
-                                        className="mt-1 min-h-[42px] w-full rounded-lg text-sm"
-                                    />
-                                </div>
-                            )}
-
-                            <div>
-                                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
-                                    Stok Minimum
-                                </label>
-                                <input
-                                    type="number"
-                                    min="0"
-                                    value={formProduk.data.stok_minimum}
-                                    onChange={(e) =>
-                                        formProduk.setData('stok_minimum', e.target.value)
-                                    }
-                                    className="mt-1 min-h-[42px] w-full rounded-lg text-sm"
-                                />
-                            </div>
+                            ))}
 
                             <div className="flex items-center sm:col-span-2">
                                 <label className="flex cursor-pointer items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
