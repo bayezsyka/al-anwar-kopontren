@@ -67,6 +67,7 @@ jobs:
             --exclude='.github/' \
             --exclude='node_modules/' \
             --exclude='.env' \
+            --exclude='.release' \
             --exclude='storage/' \
             --exclude='public/storage' \
             --exclude='.agents/' \
@@ -79,12 +80,28 @@ jobs:
       - name: Migrasi Database & Optimasi Laravel
         if: env.SIAP_DEPLOY == 'true'
         run: |
-          ssh -p "${{ secrets.SSH_PORT }}" -i ~/.ssh/id_ed25519 -o StrictHostKeyChecking=accept-new "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}" "
-            cd ${{ secrets.TARGET_PATH }} && \
-            php artisan storage:link || true && \
-            php artisan migrate --force && \
-            php artisan optimize:clear && \
-            php artisan config:cache && \
-            php artisan route:cache && \
-            php artisan view:cache
-          "
+          ssh -p "${{ secrets.SSH_PORT }}" -i ~/.ssh/id_ed25519 -o StrictHostKeyChecking=accept-new "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}" bash -s -- "${{ secrets.TARGET_PATH }}" "${{ github.sha }}" << 'EOF'
+          set -euo pipefail
+          TARGET_PATH="$1"
+          DEPLOY_SHA="$2"
+          cd "$TARGET_PATH"
+          LIVE_PUBLIC_HTML="$(cd ../public_html && pwd)"
+          mkdir -p "$LIVE_PUBLIC_HTML/storage"
+          if [ ! -L storage/app/public ]; then
+            rm -rf storage/app/public
+            ln -s "$LIVE_PUBLIC_HTML/storage" storage/app/public
+          fi
+          php artisan storage:link || true
+          rsync -av --delete \
+            --exclude='/index.php' \
+            --exclude='/.htaccess' \
+            --exclude='/storage' \
+            --exclude='/storage/**' \
+            public/ "$LIVE_PUBLIC_HTML/"
+          php artisan migrate --force
+          php artisan optimize:clear
+          php artisan config:cache
+          php artisan route:cache
+          php artisan view:cache
+          printf '%s\n' "$DEPLOY_SHA" > .release
+          EOF

@@ -31,6 +31,11 @@ jobs:
       - name: Pasang Dependensi Composer
         run: composer install --prefer-dist --no-progress --no-interaction
 
+      - name: Pasang Dependensi NPM & Build Vite
+        run: |
+          npm ci
+          npm run build
+
       - name: Siapkan Environment Pengujian
         run: |
           cp .env.example .env
@@ -38,8 +43,3 @@ jobs:
 
       - name: Jalankan Pengujian Laravel
         run: php artisan test
-
-      - name: Pasang Dependensi NPM & Build Vite
-        run: |
-          npm ci
-          npm run build
