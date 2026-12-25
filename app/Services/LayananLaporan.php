@@ -26,7 +26,7 @@ class LayananLaporan
         $penjualanHariIni = Penjualan::query()
             ->where('status', StatusPenjualan::Selesai)
             ->whereDate('waktu_transaksi', $hariIni)
-            ->selectRaw('COUNT(*) as jumlah_transaksi, COALESCE(SUM(total_akhir), 0) as total_omzet, COALESCE(SUM(total_akhir - total_hpp), 0) as laba_kotor')
+            ->selectRaw('COUNT(*) as jumlah_transaksi, COALESCE(SUM(total_akhir), 0) as total_omzet, COALESCE(SUM(total_hpp), 0) as total_hpp')
             ->first();
 
         $pemasukanBulanIni = (int) TransaksiKeuangan::query()
@@ -79,7 +79,7 @@ class LayananLaporan
             'ringkasan' => [
                 'omzet_hari_ini' => (int) ($penjualanHariIni->total_omzet ?? 0),
                 'transaksi_hari_ini' => (int) ($penjualanHariIni->jumlah_transaksi ?? 0),
-                'laba_kotor_hari_ini' => (int) ($penjualanHariIni->laba_kotor ?? 0),
+                'laba_kotor_hari_ini' => (int) $penjualanHariIni->total_omzet - (int) $penjualanHariIni->total_hpp,
                 'pemasukan_bulan_ini' => $pemasukanBulanIni,
                 'pengeluaran_bulan_ini' => $pengeluaranBulanIni,
                 'batch_kedaluwarsa_dekat' => $batchKedaluwarsaDekat,
@@ -132,10 +132,14 @@ class LayananLaporan
             ->where('penjualan.status', StatusPenjualan::Selesai)
             ->whereBetween('penjualan.waktu_transaksi', [$awal, $akhir])
             ->groupBy('detail_penjualan.produk_id', 'detail_penjualan.nama_produk', 'detail_penjualan.satuan_produk')
-            ->selectRaw('detail_penjualan.produk_id, detail_penjualan.nama_produk, detail_penjualan.satuan_produk, SUM(detail_penjualan.jumlah) as total_terjual, SUM(detail_penjualan.subtotal) as total_penjualan, SUM(detail_penjualan.subtotal - detail_penjualan.subtotal_hpp) as total_laba')
+            ->selectRaw('detail_penjualan.produk_id, detail_penjualan.nama_produk, detail_penjualan.satuan_produk, SUM(detail_penjualan.jumlah) as total_terjual, SUM(detail_penjualan.subtotal) as total_penjualan, SUM(detail_penjualan.subtotal_hpp) as total_hpp')
             ->orderByDesc('total_terjual')
             ->limit(10)
-            ->get();
+            ->get()
+            ->each(function (DetailPenjualan $produk): void {
+                $produk->total_laba = (int) $produk->total_penjualan - (int) $produk->total_hpp;
+                unset($produk->total_hpp);
+            });
 
         $daftarPenjualan = Penjualan::query()
             ->with(['kasir:id,name', 'pembayaran'])

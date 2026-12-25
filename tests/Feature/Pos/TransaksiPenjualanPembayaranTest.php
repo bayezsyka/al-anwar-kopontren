@@ -50,6 +50,32 @@ class TransaksiPenjualanPembayaranTest extends TestCase
         ]);
     }
 
+    public function test_dashboard_dan_laporan_produk_menampilkan_rugi_penjualan(): void
+    {
+        $kasir = User::factory()->kasir()->create();
+        $produk = $this->buatProdukContoh(hargaBeli: 5000, hargaJual: 3000);
+
+        $this->actingAs($kasir)->post(route('kasir.store'), [
+            'kunci_idempotensi' => (string) Str::uuid(),
+            'items' => [['produk_id' => $produk->id, 'jumlah' => 2]],
+            'metode_pembayaran' => 'tunai',
+            'nominal_dibayar' => 6000,
+        ])->assertRedirect(route('kasir.index'));
+
+        $this->actingAs(User::factory()->admin()->create());
+
+        $this->get(route('dashboard'))->assertInertia(fn ($page) => $page
+            ->component('Dashboard')
+            ->where('ringkasan.omzet_hari_ini', 6000)
+            ->where('ringkasan.laba_kotor_hari_ini', -4000));
+
+        $this->get(route('laporan.index'))->assertInertia(fn ($page) => $page
+            ->component('Laporan/Index')
+            ->where('ringkasan.laba_kotor', -4000)
+            ->where('produkTerlaris.0.total_laba', -4000)
+            ->missing('produkTerlaris.0.total_hpp'));
+    }
+
     public function test_kasir_dapat_memproses_penjualan_tunai_dan_mencatat_stok_keuangan_serta_snapshot_harga(): void
     {
         $kasir = User::factory()->kasir()->create();
