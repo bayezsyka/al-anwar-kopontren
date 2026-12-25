@@ -30,6 +30,7 @@ export default function KasirIndex({
     transaksiTerbaru = null,
 }) {
     const inputCariRef = useRef(null);
+    const inputDiskonRef = useRef(null);
     const [kataKunci, setKataKunci] = useState('');
     const [kategoriAktif, setKategoriAktif] = useState('');
     const [keranjang, setKeranjang] = useState([]);
@@ -37,6 +38,7 @@ export default function KasirIndex({
     const [modalStrukTerbuka, setModalStrukTerbuka] = useState(Boolean(transaksiTerbaru));
     const [scannerTerbuka, setScannerTerbuka] = useState(false);
     const [keranjangMobileTerbuka, setKeranjangMobileTerbuka] = useState(false);
+    const [inputDiskonTerbuka, setInputDiskonTerbuka] = useState(false);
 
     const { data, setData, post, processing, errors, reset } = useForm({
         kunci_idempotensi: buatUuidKlien(),
@@ -50,6 +52,7 @@ export default function KasirIndex({
     useEffect(() => {
         if (transaksiTerbaru) {
             setKeranjangMobileTerbuka(false);
+            setInputDiskonTerbuka(false);
             setModalStrukTerbuka(true);
             setKeranjang([]);
             reset();
@@ -79,6 +82,7 @@ export default function KasirIndex({
     );
 
     const diskon = Math.max(0, Number(data.diskon || 0));
+    const diskonTerbuka = inputDiskonTerbuka || diskon > 0 || Boolean(errors.diskon);
     const totalAkhir = Math.max(0, subtotal - diskon);
     const nominalDibayar = Number(data.nominal_dibayar || 0);
     const kembalian =
@@ -553,23 +557,60 @@ export default function KasirIndex({
                                 </span>
                             </div>
 
-                            <div className="flex items-center justify-between gap-4">
-                                <label
-                                    htmlFor="diskon"
-                                    className="text-slate-600 dark:text-slate-400"
-                                >
-                                    Diskon (Rp)
-                                </label>
-                                <input
-                                    id="diskon"
-                                    type="number"
-                                    min="0"
-                                    max={subtotal}
-                                    value={data.diskon}
-                                    onChange={(e) => setData('diskon', e.target.value)}
-                                    className="min-h-[40px] w-32 rounded-lg text-right text-sm"
-                                />
-                            </div>
+                            {diskonTerbuka ? (
+                                <div className="flex items-center justify-between gap-3">
+                                    <label
+                                        htmlFor="diskon"
+                                        className="text-slate-600 dark:text-slate-400"
+                                    >
+                                        Diskon (Rp)
+                                    </label>
+                                    <div className="flex items-center gap-1.5">
+                                        <input
+                                            ref={inputDiskonRef}
+                                            id="diskon"
+                                            type="number"
+                                            min="0"
+                                            max={subtotal}
+                                            value={data.diskon}
+                                            onChange={(e) => setData('diskon', e.target.value)}
+                                            className="min-h-[40px] w-32 rounded-lg text-right text-sm"
+                                        />
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                setData('diskon', 0);
+                                                setInputDiskonTerbuka(false);
+                                            }}
+                                            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-100 hover:text-slate-700 dark:border-slate-700 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+                                            aria-label="Hapus diskon"
+                                            title="Hapus diskon"
+                                        >
+                                            <X className="h-4 w-4" />
+                                        </button>
+                                    </div>
+                                </div>
+                            ) : (
+                                <div className="flex items-center justify-between gap-4">
+                                    <span className="text-slate-600 dark:text-slate-400">
+                                        Diskon
+                                    </span>
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setInputDiskonTerbuka(true);
+                                            setTimeout(() => {
+                                                inputDiskonRef.current?.focus();
+                                                inputDiskonRef.current?.select();
+                                            }, 0);
+                                        }}
+                                        className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+                                    >
+                                        <Plus className="h-3.5 w-3.5" />
+                                        <span>Tambah diskon</span>
+                                    </button>
+                                </div>
+                            )}
 
                             <div className="flex justify-between border-t border-slate-200 pt-2 text-base font-semibold text-slate-900 dark:border-slate-800 dark:text-white">
                                 <span>Total Akhir</span>
